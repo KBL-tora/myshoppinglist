@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Vue.js Shopping List</title>
+
+        <link rel="stylesheet" href="style.css" />
+    </head>
+
+    <body> 
+        <div id="app" class="app-container">
+    <h1>{{ title }}</h1>
+
+    <!-- Add Item Form -->
+    <div class="input-row">
+      <input 
+        type="text" 
+        v-model="newItem" 
+        placeholder="Add an item"
+      />
+      <button @click="addItem">Add</button>
+    </div>
+
+    <!-- Shopping List -->
+   <ul>
+  <shopping-item
+    v-for="(item, index) in filteredItems"
+    :key="index"
+    :item="item"
+    :index="index"
+    @toggle="togglePurchased"
+    @remove="removeItem"
+  ></shopping-item>
+</ul>
+
+    <!-- Example of computed property -->
+    <p>Total items: {{ itemCount }}</p>
+  </div>
+
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3"></script>
+
+  <!-- My Vue App -->
+  <script>
+    const app = Vue.createApp({
+      data() {
+        return {
+          title: "My Shopping List",
+          newItem: "",
+          items: [
+            { name: "Milk", purchased: false },
+            { name: "Bread", purchased: true }
+          ]
+        }
+      },
+
+      computed: {
+        itemCount() {
+          return this.items.length
+        },
+        filteredItems() {
+          return this.items
+        }
+      },
+
+      methods: {
+        addItem() {
+          if (this.newItem.trim() !== "") {
+            this.items.push({ name: this.newItem, purchased: false })
+            this.newItem = ""
+          }
+        },
+        removeItem(index) {
+          this.items.splice(index, 1)
+        },
+        togglePurchased(index) {
+          this.items[index].purchased = !this.items[index].purchased
+        }
+      }
+    })
+    app.component("shopping-item", {
+  props: ["item", "index"],
+  template: `
+    <li :class="{ purchased: item.purchased }">
+      <span @click="$emit('toggle', index)">
+        {{ item.name }}
+      </span>
+      <button @click="$emit('remove', index)">Remove</button>
+    </li>
+  `
+})
+
+    app.mount("#app")
+  </script>
+
+    </body>
+</html>
